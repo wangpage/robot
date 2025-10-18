@@ -1,0 +1,66 @@
+<!doctype html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VLM ROS2 Interface</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="logo">🤖</div>
+        <h1>VLM ROS2 Interface</h1>
+        <div class="status">ROS2 Connected</div>
+      </div>
+    </header>
+
+    <main class="container layout">
+      <section class="col camera">
+        <h3>Live Camera Feed</h3>
+        <div class="viewer">
+          <video id="videoStream" autoplay muted playsinline style="display:none; width:100%; height:100%; object-fit:contain"></video>
+          <img id="preview" src="/static/dog_and_girl.jpeg" alt="preview">
+        </div>
+        <div class="meta">Topic: /camera/image_raw<br>Status: Active</div>
+        <div class="upload">
+          <label class="upload-btn" for="fileInput">导入图片/视频</label>
+          <input id="fileInput" type="file" accept="image/*,video/*" style="display:none">
+          <button id="startCamBtn" class="upload-btn" type="button">打开摄像头</button>
+          <button id="captureBtn" class="upload-btn" type="button" disabled>拍照</button>
+          <button id="stopCamBtn" class="upload-btn" type="button" style="display:none">停止摄像头</button>
+        </div>
+      </section>
+
+      <section class="col prompt">
+        <h3>Send Prompt</h3>
+        <textarea id="prompt">Describe what you see in this image</textarea>
+        <button id="sendBtn" class="send">SEND PROMPT</button>
+
+        <div class="examples">
+          <h4>Example Prompts</h4>
+          <ul class="chips">
+            <li>Describe what you see</li>
+            <li>Count people</li>
+            <li>Identify colors</li>
+            <li>Indoor/Outdoor</li>
+            <li>Identify objects</li>
+            <li>Lighting & mood</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="col response">
+        <h3>VLM Response</h3>
+        <div class="response-card">
+          <div class="response-body" id="response">waiting for result...</div>
+          <div class="response-footer">Received at <span id="respTime">--:--:--</span></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>
+                <meta charset="utf-8">
