@@ -1,66 +1,81 @@
 <!doctype html>
-<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VLM ROS2 Interface</title>
-    <link rel="stylesheet" href="/static/style.css">
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <div class="logo">🤖</div>
-        <h1>VLM ROS2 Interface</h1>
-        <div class="status">ROS2 Connected</div>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello Kitty智能视觉助手</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">🎀</div>
+      <h1>Hello Kitty智能视觉助手</h1>
+      <div class="status">Kitty Ready ✨</div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="col camera">
+      <h3>🌸 Kitty镜头 🌸</h3>
+      <div class="viewer">
+        <video id="videoStream" autoplay muted playsinline
+          style="display:none; width:100%; height:100%; object-fit:contain"></video>
+        <img id="preview" src="/static/dog_and_girl.jpeg" alt="preview">
       </div>
-    </header>
+      <div class="meta">Topic: /kitty/camera 🎈<br>Status: Sweet & Active 💕</div>
+      <div class="upload">
+        <label class="upload-btn" for="fileInput">导入可爱图片 📸</label>
+        <input id="fileInput" type="file" accept="image/*,video/*" style="display:none">
+        <button id="startCamBtn" class="upload-btn" type="button">开启Kitty视角 👀</button>
+        <button id="captureBtn" class="upload-btn" type="button" disabled>拍照片 📷</button>
+        <button id="stopCamBtn" class="upload-btn" type="button" style="display:none">停止摄像头</button>
+      </div>
+    </section>
 
-    <main class="container layout">
-      <section class="col camera">
-        <h3>Live Camera Feed</h3>
-        <div class="viewer">
-          <video id="videoStream" autoplay muted playsinline style="display:none; width:100%; height:100%; object-fit:contain"></video>
-          <img id="preview" src="/static/dog_and_girl.jpeg" alt="preview">
-        </div>
-        <div class="meta">Topic: /camera/image_raw<br>Status: Active</div>
-        <div class="upload">
-          <label class="upload-btn" for="fileInput">导入图片/视频</label>
-          <input id="fileInput" type="file" accept="image/*,video/*" style="display:none">
-          <button id="startCamBtn" class="upload-btn" type="button">打开摄像头</button>
-          <button id="captureBtn" class="upload-btn" type="button" disabled>拍照</button>
-          <button id="stopCamBtn" class="upload-btn" type="button" style="display:none">停止摄像头</button>
-        </div>
-      </section>
+    <section class="col prompt">
+      <h3>🎪 和Kitty对话 🎪</h3>
+      <textarea id="prompt">用可爱的语言描述这张图片吧～</textarea>
+      <button id="sendBtn" class="send">发送给Kitty 💌</button>
+      <button id="roboticsBtn" class="send robotics">Kitty物体检测 🎯</button>
+      <button id="trajectoryBtn" class="send trajectory">轨迹规划 🎪</button>
+      <button id="orchestrationBtn" class="send orchestration">任务编排 🎭</button>
 
-      <section class="col prompt">
-        <h3>Send Prompt</h3>
-        <textarea id="prompt">Describe what you see in this image</textarea>
-        <button id="sendBtn" class="send">SEND PROMPT</button>
+      <div class="examples">
+        <h4>💕 可爱提示词示例 💕</h4>
+        <ul class="chips">
+          <li>用萌萌的语言描述这张图</li>
+          <li>数数有多少可爱的人</li>
+          <li>告诉我都有什么颜色呀</li>
+          <li>这是室内还是户外呢</li>
+          <li>识别图片中的物品</li>
+          <li>分析光线和氛围</li>
+        </ul>
 
-        <div class="examples">
-          <h4>Example Prompts</h4>
-          <ul class="chips">
-            <li>Describe what you see</li>
-            <li>Count people</li>
-            <li>Identify colors</li>
-            <li>Indoor/Outdoor</li>
-            <li>Identify objects</li>
-            <li>Lighting & mood</li>
-          </ul>
-        </div>
-      </section>
+        <h4>🎀 Kitty特殊功能 🎀</h4>
+        <ul class="chips robotics-chips">
+          <li data-task="找到所有可爱的玩具和装饰品，用甜甜的语言描述它们">找可爱玩具 🧸</li>
+          <li data-task="识别所有食物和零食，告诉我它们看起来有多美味">发现美食 🍰</li>
+          <li data-task="分析房间布局和物品摆放，建议如何让房间更整洁可爱">整理房间 🏠</li>
+          <li data-task="分析物品之间的空间关系，哪些东西离得很近，哪些可以一起玩">空间分析 🌸</li>
+          <li data-task="找到需要移动的物品，为其他物品腾出空间">腾出空间 📦</li>
+          <li data-task="识别可以互动的物品，分析它们的可操作性">互动分析 ✨</li>
+        </ul>
+      </div>
+    </section>
 
-      <section class="col response">
-        <h3>VLM Response</h3>
-        <div class="response-card">
-          <div class="response-body" id="response">waiting for result...</div>
-          <div class="response-footer">Received at <span id="respTime">--:--:--</span></div>
-        </div>
-      </section>
-    </main>
+    <section class="col response">
+      <h3>💖 Kitty的回答 💖</h3>
+      <div class="response-card">
+        <div class="response-body" id="response">Kitty正在思考中... 🤔✨</div>
+        <div class="response-footer">收到时间 <span id="respTime">--:--:--</span> 🕐</div>
+      </div>
+    </section>
+  </main>
 
-    <script src="/static/script.js"></script>
-  </body>
+  <script src="/static/script.js"></script>
+</body>
+
 </html>
-                <meta charset="utf-8">

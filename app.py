@@ -135,7 +135,7 @@ def analyze():
     else:
         data = request.json or {}
         image_url = data.get('image_url')
-        prompt = data.get('prompt', 'Describe what you see in this image')
+        prompt = data.get('prompt', '用可爱的语言描述这张图片吧～')
         if not image_url:
             return jsonify({'error': 'missing image_url'}), 400
 
@@ -253,17 +253,18 @@ def analyze():
 
 @app.route("/robotics/analyze", methods=["POST"])
 def robotics_analyze():
-    """使用 Gemini Robotics-ER 1.5 进行具身推理分析。
+    """🎀 Hello Kitty的智能物体分析功能 🎀
+    让Kitty帮你识别和分析图片中的可爱物品！
     请求格式:
-      multipart/form-data: file=<image>, task=<文本任务>, mode=<point|box|both>
-      或 JSON: {"image_url": <url 或 dataURL>, "task": "找到香蕉", "mode": "both"}
-    返回: 对象坐标(含中心原点转换) + 关系 + 可供性。
+      multipart/form-data: file=<image>, task=<可爱的任务描述>, mode=<point|box|both>
+      或 JSON: {"image_url": <url 或 dataURL>, "task": "找到可爱的物品", "mode": "both"}
+    返回: 物体坐标 + 可爱的关系描述 + Kitty的建议 💕
     """
     if GeminiRoboticsClient is None:
         return jsonify({"error": "Gemini Robotics 模块未加载或依赖未安装"}), 500
 
     mode = 'both'
-    task = '识别并找到目标'
+    task = '帮Kitty找到图片中所有可爱的物品，用甜甜的语言描述它们～ 🎀✨'
     image_bytes = None
 
     if 'file' in request.files:
@@ -303,6 +304,12 @@ def robotics_analyze():
     try:
         gr_client = GeminiRoboticsClient()
         result = gr_client.analyze_image(image_bytes, task_text=task, detect_mode=mode)
+        
+        # 检查是否为演示模式
+        if result.get('demo_mode'):
+            # 为演示模式添加Hello Kitty风格的消息
+            result['kitty_message'] = f"🎀 Kitty说：{result.get('message', '')} 让我们先用可爱的演示数据练习一下吧！ ✨"
+            
     except Exception as e:
         return jsonify({'error': f'model call failed: {e}'}), 500
 
@@ -317,6 +324,202 @@ def robotics_analyze():
         banana_info = find_object(result, 'banana')
 
     return jsonify({"data": result, "target": banana_info})
+
+
+@app.route("/robotics/trajectory", methods=["POST"])
+def robotics_trajectory():
+    """🎪 Hello Kitty的轨迹规划功能 🎪
+    使用以图像中心为原点(0,0)的机器人坐标系统！
+    让Kitty帮你规划物体移动的可爱路径！
+    
+    坐标系统说明:
+    - 原点(0,0): 图像中心
+    - X轴: 右为正方向
+    - Y轴: 下为正方向  
+    - 坐标范围: -500 到 +500 (归一化单位)
+    
+    请求格式:
+      multipart/form-data: file=<image>, start_object=<起始物体>, target_object=<目标物体>, points=<轨迹点数>
+      或 JSON: {"image_url": <url>, "start_object": "红笔", "target_object": "整理器", "points": 15}
+    返回: 以中心为原点的轨迹点序列 + 机器人操作建议 💕
+    """
+    if GeminiRoboticsClient is None:
+        return jsonify({"error": "Gemini Robotics 模块未加载"}), 500
+
+    start_object = '起始物品'
+    target_object = '目标位置'
+    points_count = 15
+    image_bytes = None
+
+    if 'file' in request.files:
+        file = request.files['file']
+        start_object = request.form.get('start_object', start_object)
+        target_object = request.form.get('target_object', target_object)
+        points_count = int(request.form.get('points', points_count))
+        if file.filename == '':
+            return jsonify({'error': 'no selected file'}), 400
+        data_bytes = file.read()
+        if not data_bytes:
+            return jsonify({'error': 'empty file'}), 400
+        image_bytes = data_bytes
+    else:
+        data = request.json or {}
+        start_object = data.get('start_object', start_object)
+        target_object = data.get('target_object', target_object)
+        points_count = int(data.get('points', points_count))
+        image_url = data.get('image_url')
+        if not image_url:
+            return jsonify({'error': 'missing image_url'}), 400
+        # 支持 dataURL 或 http(s)
+        if image_url.startswith('data:'):
+            header, b64data = image_url.split(',', 1)
+            image_bytes = base64.b64decode(b64data)
+        else:
+            try:
+                r = requests.get(image_url, timeout=15)
+                r.raise_for_status()
+                image_bytes = r.content
+            except Exception as e:
+                return jsonify({'error': f'下载图片失败: {e}'}), 400
+
+    if not image_bytes:
+        return jsonify({'error': 'no image data'}), 400
+
+    # 构建机器人轨迹规划提示
+    task = f"""
+    🤖 机器人轨迹规划任务 🤖
+    
+    坐标系统: 图像中心为原点(0,0)，右为+X，下为+Y，范围-500到+500
+    
+    任务: 规划从"{start_object}"到"{target_object}"的机器人移动轨迹
+    
+    分析要求:
+    1. 识别起始物体"{start_object}"的精确位置和尺寸
+    2. 识别目标位置"{target_object}"的位置和空间
+    3. 分析路径上的障碍物和约束条件
+    4. 生成{points_count}个轨迹点，确保路径平滑且安全
+    5. 考虑机器人操作的物理限制
+    
+    轨迹要求:
+    - 起点: 物体当前位置上方(避免碰撞)
+    - 路径: 平滑弧线，避开障碍物
+    - 终点: 目标位置上方，准备放置
+    - 考虑物体尺寸，确保碰撞检测
+    
+    返回格式：
+    [{{"point": [y, x], "label": "0-起始点", "height": "抓取高度"}}, 
+     {{"point": [y, x], "label": "1-抬起", "height": "安全高度"}}, 
+     {{"point": [y, x], "label": "2-移动中", "height": "运输高度"}}, ...]
+    
+    所有坐标使用0-1000归一化整数（后续自动转换为中心坐标系）。
+    """
+
+    try:
+        gr_client = GeminiRoboticsClient()
+        result = gr_client.analyze_image(image_bytes, task_text=task, detect_mode='point')
+        
+        # 格式化轨迹数据
+        trajectory_data = {
+            'trajectory': result.get('objects', []),
+            'start_object': start_object,
+            'target_object': target_object,
+            'points_count': points_count,
+            'kitty_advice': f"Kitty建议：这条从{start_object}到{target_object}的路径很优雅呢！记得要小心移动哦～ 💕"
+        }
+        
+        return jsonify(trajectory_data)
+        
+    except Exception as e:
+        return jsonify({'error': f'轨迹规划失败: {e}'}), 500
+
+
+@app.route("/robotics/orchestration", methods=["POST"])
+def robotics_orchestration():
+    """🎭 Hello Kitty的任务编排功能 🎭
+    让Kitty帮你将复杂任务分解为可爱的小步骤！
+    请求格式:
+      multipart/form-data: file=<image>, complex_task=<复杂任务描述>
+      或 JSON: {"image_url": <url>, "complex_task": "整理桌面并打包午餐"}
+    返回: 分步骤的任务计划 + Kitty的贴心建议 💕
+    """
+    if GeminiRoboticsClient is None:
+        return jsonify({"error": "Gemini Robotics 模块未加载"}), 500
+
+    complex_task = '整理和组织物品'
+    image_bytes = None
+
+    if 'file' in request.files:
+        file = request.files['file']
+        complex_task = request.form.get('complex_task', complex_task)
+        if file.filename == '':
+            return jsonify({'error': 'no selected file'}), 400
+        data_bytes = file.read()
+        if not data_bytes:
+            return jsonify({'error': 'empty file'}), 400
+        image_bytes = data_bytes
+    else:
+        data = request.json or {}
+        complex_task = data.get('complex_task', complex_task)
+        image_url = data.get('image_url')
+        if not image_url:
+            return jsonify({'error': 'missing image_url'}), 400
+        # 支持 dataURL 或 http(s)
+        if image_url.startswith('data:'):
+            header, b64data = image_url.split(',', 1)
+            image_bytes = base64.b64decode(b64data)
+        else:
+            try:
+                r = requests.get(image_url, timeout=15)
+                r.raise_for_status()
+                image_bytes = r.content
+            except Exception as e:
+                return jsonify({'error': f'下载图片失败: {e}'}), 400
+
+    if not image_bytes:
+        return jsonify({'error': 'no image data'}), 400
+
+    # 构建Kitty风格的任务编排提示
+    task = f"""
+    🎭 Kitty任务编排专家 🎭
+    
+    复杂任务："{complex_task}"
+    
+    请帮Kitty将这个复杂任务分解成简单可爱的步骤：
+    
+    1. 首先识别图片中的所有相关物品
+    2. 分析完成任务需要的物品和位置
+    3. 制定详细的步骤计划
+    4. 为每个步骤指出需要操作的物品
+    5. 给出贴心的执行建议
+    
+    返回格式：
+    步骤1: [具体操作] - 需要物品：[物品列表]
+    步骤2: [具体操作] - 需要物品：[物品列表]
+    ...
+    
+    同时返回每个相关物品的位置：
+    [{{"point": [y, x], "label": "物品名称"}}, ...]
+    
+    用Kitty可爱的语气，让任务执行变得轻松愉快～ 💕
+    """
+
+    try:
+        gr_client = GeminiRoboticsClient()
+        result = gr_client.analyze_image(image_bytes, task_text=task, detect_mode='both')
+        
+        # 格式化编排数据
+        orchestration_data = {
+            'complex_task': complex_task,
+            'objects': result.get('objects', []),
+            'relationships': result.get('relationships', []),
+            'affordances': result.get('affordances', []),
+            'kitty_plan': f"Kitty已经为您制定了完成'{complex_task}'的详细计划！按照这些可爱的步骤，一定能轻松完成任务哦～ 🎀✨"
+        }
+        
+        return jsonify(orchestration_data)
+        
+    except Exception as e:
+        return jsonify({'error': f'任务编排失败: {e}'}), 500
 
 
 @app.route('/upload', methods=['POST'])
