@@ -10,10 +10,11 @@ from PIL import Image
 
 # Gemini Robotics 集成
 try:
-    from gemini_robotics import GeminiRoboticsClient, find_object
+    from gemini_robotics import GeminiRoboticsClient, find_object, annotate_image
 except Exception:
     GeminiRoboticsClient = None
     find_object = None
+    annotate_image = None
 
 app = Flask(__name__)
 
@@ -300,15 +301,31 @@ def robotics_analyze():
     if not image_bytes:
         return jsonify({'error': 'no image data'}), 400
 
-    # 调用 Gemini
+    # 调用 Gemini - 使用简化检测
     try:
         gr_client = GeminiRoboticsClient()
-        result = gr_client.analyze_image(image_bytes, task_text=task, detect_mode=mode)
+        
+        # 常见物体查询列表
+        common_queries = ["bread", "banana", "apple", "cup", "bowl", "plate", "bottle", "fork", "knife", "spoon", 
+                         "starfruit", "orange", "lemon", "tomato", "carrot", "broccoli", "cheese", "meat"]
+        
+        result = gr_client.simple_detect_objects(image_bytes, common_queries)
         
         # 检查是否为演示模式
         if result.get('demo_mode'):
             # 为演示模式添加Hello Kitty风格的消息
             result['kitty_message'] = f"🎀 Kitty说：{result.get('message', '')} 让我们先用可爱的演示数据练习一下吧！ ✨"
+        
+        # 标注图片
+        if annotate_image and result.get('objects'):
+            try:
+                annotated_bytes = annotate_image(image_bytes, result)
+                # 将标注后的图片转换为base64
+                annotated_b64 = base64.b64encode(annotated_bytes).decode('utf-8')
+                result['annotated_image'] = f"data:image/jpeg;base64,{annotated_b64}"
+            except Exception as ann_e:
+                print(f"图片标注失败: {ann_e}")
+                result['annotation_error'] = str(ann_e)
             
     except Exception as e:
         return jsonify({'error': f'model call failed: {e}'}), 500

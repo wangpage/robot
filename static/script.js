@@ -136,6 +136,25 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         const data = await res.json();
 
+        // 如果有标注图片，显示图片；否则显示文本
+        if (data.annotated_image) {
+          responseEl.innerHTML = `
+            <div class="annotated-result">
+              <h4>🎯 物体检测结果</h4>
+              <img src="${data.annotated_image}" alt="标注结果" style="max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0;">
+              <div class="detection-summary">
+                <p><strong>检测到 ${data.objects ? data.objects.length : 0} 个物体:</strong></p>
+                ${data.objects ? data.objects.map(obj =>
+            `<span class="object-tag">${obj.label}</span>`
+          ).join(' ') : ''}
+              </div>
+              ${data.demo_mode ? `<div class="demo-notice">🎭 ${data.kitty_message || data.message}</div>` : ''}
+            </div>
+          `;
+          respTime.textContent = new Date().toLocaleTimeString();
+          return;
+        }
+
         let formattedResponse = '🤖 机器人物体检测结果 🤖\n\n';
 
         // 显示坐标系统信息

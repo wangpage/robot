@@ -1,165 +1,70 @@
+body {
+	font-family: 'Comic Sans MS', cursive, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	background: linear-gradient(135deg, #ffd0e6, #ffb3d9);
+	margin: 0;
+	overflow-x: hidden;
+	/* 防止水平滚动 */
+	-webkit-overflow-scrolling: touch;
+	/* iOS平滑滚动 */
+}
+
 * {
 	box-sizing: border-box;
-}
-
-.root {
-	font-family: 'Orbitron', 'Roboto Mono', 'Courier New', monospace;
-	background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
-	margin: 0;
-	min-height: 100vh;
-	color: #e0e0e0;
-	position: relative;
-	overflow-x: hidden;
-}
-
-.root::before {
-	content: '';
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: 
-		radial-gradient(circle at 25% 25%, #00ffff22 0%, transparent 50%),
-		radial-gradient(circle at 75% 75%, #ff00ff22 0%, transparent 50%),
-		radial-gradient(circle at 50% 50%, #ffff0022 0%, transparent 50%);
-	animation: nebula 20s ease-in-out infinite alternate;
-	pointer-events: none;
-	z-index: -1;
-}
-
-@keyframes nebula {
-	0% { opacity: 0.3; transform: rotate(0deg) scale(1); }
-	100% { opacity: 0.6; transform: rotate(180deg) scale(1.1); }
+	/* 更好的盒模型 */
 }
 
 header {
-	background: linear-gradient(90deg, #0f1419, #1e2a47, #2d4a70);
-	color: #00ffff;
-	padding: 16px 20px;
+	background: linear-gradient(90deg, #ff69b4, #ff1493);
+	color: #fff;
+	padding: 14px 18px;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	box-shadow: 0 4px 20px rgba(0, 255, 255, 0.3);
-	border-bottom: 2px solid #00ffff;
-	position: relative;
-}
-
-header::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: 2px;
-	background: linear-gradient(90deg, transparent, #00ffff, #ff00ff, #ffff00, transparent);
-	animation: scan 3s linear infinite;
-}
-
-@keyframes scan {
-	0% { transform: translateX(-100%); }
-	100% { transform: translateX(100%); }
+	box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3)
 }
 
 header h1 {
 	margin: 0;
-	font-size: 22px;
-	font-weight: 700;
-	text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff;
-	letter-spacing: 2px;
-	text-transform: uppercase;
+	font-size: 16px;
+	text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
 }
 
 .status {
-	background: rgba(0, 255, 255, 0.1);
-	padding: 8px 12px;
-	border-radius: 20px;
+	background: rgba(255, 255, 255, 0.25);
+	padding: 4px 8px;
+	border-radius: 8px;
 	font-weight: 600;
-	border: 1px solid #00ffff;
-	box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	animation: pulse 2s ease-in-out infinite alternate;
-}
-
-@keyframes pulse {
-	0% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
-	100% { box-shadow: 0 0 15px rgba(0, 255, 255, 0.8); }
+	font-size: 12px;
+	border: 2px solid rgba(255, 255, 255, 0.3)
 }
 
 main {
 	display: flex;
-	gap: 20px;
-	padding: 20px;
-	max-width: 1200px;
-	margin: 20px auto;
-	position: relative;
+	gap: 16px;
+	padding: 18px;
+	max-width: 1000px;
+	margin: 20px auto
 }
 
 .col {
-	background: linear-gradient(135deg, rgba(15, 20, 25, 0.9), rgba(30, 42, 71, 0.8));
-	border-radius: 12px;
-	padding: 20px;
+	background: #fff;
+	border-radius: 16px;
+	padding: 14px;
 	flex: 1;
-	box-shadow: 
-		0 8px 32px rgba(0, 0, 0, 0.5),
-		inset 0 1px 0 rgba(255, 255, 255, 0.1),
-		0 0 20px rgba(0, 255, 255, 0.1);
-	border: 1px solid rgba(0, 255, 255, 0.3);
-	backdrop-filter: blur(10px);
-	position: relative;
-	overflow: hidden;
-}
-
-.col::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: -100%;
-	width: 100%;
-	height: 2px;
-	background: linear-gradient(90deg, transparent, #00ffff, transparent);
-	animation: slideRight 3s linear infinite;
-}
-
-@keyframes slideRight {
-	0% { left: -100%; }
-	100% { left: 100%; }
+	box-shadow: 0 8px 20px rgba(255, 105, 180, 0.15);
+	border: 2px solid #ffb3d9
 }
 
 .camera .viewer {
-	background: linear-gradient(45deg, #000 0%, #1a1a2e 50%, #000 100%);
+	background: #000;
 	width: 100%;
-	height: 280px;
+	height: 240px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	overflow: hidden;
 	border-radius: 12px;
-	border: 2px solid #00ffff;
-	box-shadow: 
-		0 0 20px rgba(0, 255, 255, 0.5),
-		inset 0 0 20px rgba(0, 255, 255, 0.1);
-	position: relative;
-}
-
-.camera .viewer::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background: 
-		linear-gradient(90deg, transparent 0%, rgba(0, 255, 255, 0.1) 50%, transparent 100%),
-		linear-gradient(0deg, transparent 0%, rgba(255, 0, 255, 0.05) 50%, transparent 100%);
-	animation: scanLines 4s linear infinite;
-	pointer-events: none;
-}
-
-@keyframes scanLines {
-	0% { transform: translateY(-100%); }
-	100% { transform: translateY(100%); }
+	border: 3px solid #ff69b4
 }
 
 .camera img,
@@ -172,77 +77,28 @@ main {
 textarea {
 	width: 100%;
 	height: 110px;
-	margin-bottom: 15px;
-	padding: 15px;
-	border-radius: 8px;
-	border: 1px solid rgba(0, 255, 255, 0.3);
-	background: rgba(0, 0, 0, 0.4);
-	color: #e0e0e0;
-	font-family: 'Roboto Mono', monospace;
-	font-size: 14px;
-	box-shadow: 
-		inset 0 2px 8px rgba(0, 0, 0, 0.3),
-		0 0 10px rgba(0, 255, 255, 0.1);
-	transition: all 0.3s ease;
-}
-
-textarea:focus {
-	outline: none;
-	border-color: #00ffff;
-	box-shadow: 
-		inset 0 2px 8px rgba(0, 0, 0, 0.3),
-		0 0 20px rgba(0, 255, 255, 0.3);
-}
-
-textarea::placeholder {
-	color: #888;
-	font-style: italic;
+	margin-bottom: 10px;
+	padding: 10px;
+	border-radius: 12px;
+	border: 2px solid #ffb3d9;
+	background: linear-gradient(45deg, #fff, #fff5f8)
 }
 
 button {
-	background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #3f7cac 100%);
-	color: #ffffff;
-	padding: 12px 20px;
-	border: 1px solid rgba(0, 255, 255, 0.3);
-	border-radius: 8px;
+	background: linear-gradient(45deg, #ff69b4, #ff1493);
+	color: #fff;
+	padding: 8px 14px;
+	border: none;
+	border-radius: 12px;
 	cursor: pointer;
 	font-weight: 600;
-	font-family: 'Orbitron', monospace;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	box-shadow: 
-		0 4px 15px rgba(0, 0, 0, 0.3),
-		0 0 20px rgba(0, 255, 255, 0.2);
-	transition: all 0.3s ease;
-	position: relative;
-	overflow: hidden;
-}
-
-button::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: -100%;
-	width: 100%;
-	height: 100%;
-	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-	transition: left 0.5s;
+	box-shadow: 0 4px 10px rgba(255, 20, 147, 0.3);
+	transition: all 0.3s ease
 }
 
 button:hover {
 	transform: translateY(-2px);
-	box-shadow: 
-		0 6px 20px rgba(0, 0, 0, 0.4),
-		0 0 30px rgba(0, 255, 255, 0.4);
-	border-color: #00ffff;
-}
-
-button:hover::before {
-	left: 100%;
-}
-
-button:active {
-	transform: translateY(0px);
+	box-shadow: 0 6px 15px rgba(255, 20, 147, 0.4)
 }
 
 .examples {
@@ -342,7 +198,9 @@ button:active {
 .col h3 {
 	color: #ff1493;
 	text-shadow: 1px 1px 2px rgba(255, 20, 147, 0.3);
-	margin-top: 0
+	margin-top: 0;
+	font-size: 16px;
+	margin-bottom: 12px
 }
 
 .viewer {
@@ -364,13 +222,13 @@ button:active {
 }
 
 .meta {
-	margin-top: 10px;
+	margin-top: 8px;
 	background: linear-gradient(45deg, #fff0f5, #ffe4e1);
-	padding: 8px;
-	border-radius: 12px;
+	padding: 6px 8px;
+	border-radius: 8px;
 	color: #ff1493;
-	font-size: 13px;
-	border: 2px solid #ffb3d9
+	font-size: 11px;
+	border: 1px solid #ffb3d9
 }
 
 .send {
@@ -439,26 +297,61 @@ button:active {
 	font-size: 13px
 }
 
+/* 滚动容器 */
+.chips-scroll {
+	max-height: 120px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding-right: 4px;
+	margin: 6px 0;
+	-webkit-overflow-scrolling: touch;
+	/* iOS平滑滚动 */
+	scrollbar-width: thin;
+	/* Firefox */
+}
+
+/* 自定义滚动条样式 */
+.chips-scroll::-webkit-scrollbar {
+	width: 6px;
+}
+
+.chips-scroll::-webkit-scrollbar-track {
+	background: rgba(255, 182, 217, 0.2);
+	border-radius: 3px;
+}
+
+.chips-scroll::-webkit-scrollbar-thumb {
+	background: linear-gradient(135deg, #ff69b4, #ff1493);
+	border-radius: 3px;
+	transition: all 0.3s ease;
+}
+
+.chips-scroll::-webkit-scrollbar-thumb:hover {
+	background: linear-gradient(135deg, #ff1493, #da1884);
+}
+
 .chips {
 	list-style: none;
 	padding: 0;
-	margin: 6px 0 0 0;
+	margin: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 6px
+	gap: 4px
 }
 
 .chips li {
 	background: linear-gradient(45deg, #ffe4e1, #ffb3d9);
 	color: #ff1493;
-	padding: 6px 10px;
-	border-radius: 999px;
+	padding: 4px 8px;
+	border-radius: 12px;
 	display: inline-block;
 	cursor: pointer;
 	width: max-content;
-	font-size: 13px;
-	border: 2px solid #ff69b4;
-	transition: all 0.3s ease
+	font-size: 11px;
+	font-weight: 500;
+	border: 1px solid #ff69b4;
+	transition: all 0.3s ease;
+	text-align: center
 }
 
 .chips li:hover {
@@ -517,6 +410,60 @@ button:active {
 .response-body::-webkit-scrollbar-track {
 	background: #ffe4e1;
 	border-radius: 10px
+}
+
+/* 标注结果样式 */
+.annotated-result {
+	text-align: center;
+}
+
+.annotated-result h4 {
+	color: #ff1493;
+	margin: 0 0 10px 0;
+	font-size: 14px;
+}
+
+.annotated-result img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+	border: 2px solid #ff69b4;
+	box-shadow: 0 4px 15px rgba(255, 105, 180, 0.3);
+}
+
+.detection-summary {
+	margin: 10px 0;
+	text-align: left;
+}
+
+.detection-summary p {
+	margin: 5px 0;
+	color: #ff1493;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.object-tag {
+	display: inline-block;
+	background: linear-gradient(45deg, #ff69b4, #ff1493);
+	color: white;
+	padding: 2px 6px;
+	margin: 2px;
+	border-radius: 8px;
+	font-size: 10px;
+	font-weight: 500;
+	box-shadow: 0 2px 4px rgba(255, 105, 180, 0.3);
+}
+
+.demo-notice {
+	background: linear-gradient(45deg, #fff0f5, #ffe4e1);
+	border: 1px solid #ffb3d9;
+	border-radius: 8px;
+	padding: 8px;
+	margin-top: 10px;
+	color: #ff1493;
+	font-size: 11px;
+	text-align: left;
 }
 
 /* responsive: stack on small screens */

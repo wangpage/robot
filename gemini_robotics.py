@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Any, Dict
 from io import BytesIO
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 try:
     from google import genai
@@ -79,6 +79,18 @@ class GeminiRoboticsClient:
         if genai is None:
             raise RuntimeError("未安装 google-genai 库，请在 requirements.txt 添加 google-genai")
         self.client = genai.Client(api_key=api_key)
+
+    def build_simple_prompt(self, queries: list) -> str:
+        """构建简化的物体检测提示（类似示例代码）"""
+        return f"""
+Get all points matching the following objects: {', '.join(queries)}. The
+label returned should be an identifying name for the object detected.
+The answer should follow the json format:
+
+[{{"point": , "label": }}, ...]. The points are in
+
+[y, x] format normalized to 0-1000.
+"""
 
     def build_prompt(self, task_text: str, detect_mode: str = "point") -> str:
         """构建提示。
@@ -309,6 +321,92 @@ If no objects found, return [] for objects and empty arrays for relationships an
             "affordances": affordances,
         }
     
+    def simple_detect_objects(self, image_bytes: bytes, queries: list) -> Dict[str, Any]:
+        """简化的物体检测方法，类似示例代码"""
+        img = Image.open(BytesIO(image_bytes))
+        prompt = self.build_simple_prompt(queries)
+        
+        # 确定MIME类型
+        mime = 'image/jpeg'
+        try:
+            fmt = img.format
+            if fmt:
+                fmt_lower = fmt.lower()
+                if fmt_lower in ('png', 'jpeg', 'jpg', 'webp'):
+                    mime = f'image/{"jpeg" if fmt_lower in ("jpg","jpeg") else fmt_lower}'
+        except Exception:
+            pass
+
+        try:
+            response = self.client.models.generate_content(
+                model=MODEL_ID,
+                contents=[
+                    types.Part.from_bytes(data=image_bytes, mime_type=mime),
+                    prompt
+                ],
+                config=types.GenerateContentConfig(
+                    temperature=0.5,
+                    thinking_config=types.ThinkingConfig(thinking_budget=0)
+                )
+            )
+            
+            # 解析响应
+            response_text = response.text if hasattr(response, 'text') else str(response)
+            
+            # 提取JSON数据
+            json_blobs = self._extract_json_blobs(response_text)
+            detected_objects = []
+            
+            for blob in json_blobs:
+                try:
+                    parsed = json.loads(blob)
+                    if isinstance(parsed, list):
+                        for item in parsed:
+                            if isinstance(item, dict) and 'point' in item and 'label' in item:
+                                point = item['point']
+                                if isinstance(point, list) and len(point) >= 2:
+                                    obj = DetectedObject(
+                                        label=item['label'],
+                                        point_y=point[0],
+                                        point_x=point[1],
+                                        raw=item
+                                    )
+                                    detected_objects.append(obj)
+                except Exception as e:
+                    continue
+            
+            # 转换坐标
+            if detected_objects:
+                self._augment_coordinates(detected_objects, img)
+            
+            # 格式化结果
+            result = {
+                "objects": [
+                    {
+                        "id": i,
+                        "label": o.label,
+                        "confidence": o.raw.get("confidence", 0.8) if o.raw else 0.8,
+                        "robot_position": [o.normalized_center_x, o.normalized_center_y],
+                        "pixel_position": [o.pixel_y, o.pixel_x] if o.pixel_x is not None else None,
+                        "raw": o.raw,
+                    } for i, o in enumerate(detected_objects)
+                ],
+                "relationships": [],
+                "affordances": [],
+            }
+            
+            return result
+            
+        except Exception as e:
+            error_msg = str(e)
+            if "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg or "quota" in error_msg.lower():
+                # API配额耗尽，返回演示响应
+                demo_task = f"找到{','.join(queries)}"
+                return self._create_demo_response(demo_task, img.size)
+            else:
+                # 其他错误，重新抛出
+                raise e
+
     def _create_demo_response(self, task_text: str, image_size: tuple) -> Dict[str, Any]:
         """当API配额耗尽时，创建演示响应"""
         width, height = image_size
@@ -390,3 +488,64 @@ def find_object(result: Dict[str, Any], target_label: str) -> Optional[Dict[str,
         if target_lower in str(obj.get("label", "")).lower():
             return obj
     return None
+
+
+def annotate_image(image_bytes: bytes, detection_result: Dict[str, Any]) -> bytes:
+    """在图片上标注检测到的物体"""
+    try:
+        # 打开图片
+        img = Image.open(BytesIO(image_bytes))
+        draw = ImageDraw.Draw(img)
+        
+        # 尝试加载字体，如果失败使用默认字体
+        try:
+            font = ImageFont.truetype("/System/Library/Fonts/Arial.ttf", 16)
+        except:
+            try:
+                font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 16)  
+            except:
+                font = ImageFont.load_default()
+        
+        # 标注每个检测到的物体
+        for obj in detection_result.get("objects", []):
+            pixel_pos = obj.get("pixel_position")
+            if pixel_pos and len(pixel_pos) >= 2:
+                y, x = pixel_pos
+                label = obj.get("label", "unknown")
+                
+                # 绘制圆点标记
+                radius = 8
+                draw.ellipse([x-radius, y-radius, x+radius, y+radius], 
+                           fill='blue', outline='white', width=2)
+                
+                # 绘制标签背景
+                text_bbox = draw.textbbox((0, 0), label, font=font)
+                text_width = text_bbox[2] - text_bbox[0]
+                text_height = text_bbox[3] - text_bbox[1]
+                
+                # 标签位置（在点的右上方）
+                text_x = x + radius + 5
+                text_y = y - radius - text_height - 5
+                
+                # 确保标签不超出图片边界
+                if text_x + text_width > img.width:
+                    text_x = x - radius - text_width - 5
+                if text_y < 0:
+                    text_y = y + radius + 5
+                
+                # 绘制标签背景
+                draw.rectangle([text_x-2, text_y-2, text_x+text_width+2, text_y+text_height+2], 
+                             fill='blue', outline='white', width=1)
+                
+                # 绘制标签文字
+                draw.text((text_x, text_y), label, fill='white', font=font)
+        
+        # 转换为字节
+        output = BytesIO()
+        img.save(output, format='JPEG', quality=95)
+        return output.getvalue()
+        
+    except Exception as e:
+        print(f"图片标注失败: {e}")
+        # 如果标注失败，返回原图
+        return image_bytes
